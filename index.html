@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>XAU/USD Pro Terminal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23f59e0b'/><text x='50' y='67' font-size='52' font-weight='bold' text-anchor='middle' fill='%230b0f19' font-family='sans-serif'>AU</text></svg>" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 76px; -webkit-tap-highlight-color: transparent; }
+    
+    /* Header & Session Bar */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 15, 25, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.3px; }
+    .brand span { color: var(--gold); }
+    .session-badge {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Container & Sections */
+    .container { padding: 12px; max-width: 600px; margin: 0 auto; }
+    .tab-section { display: none; animation: fadeIn 0.2s ease; }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Form Inputs */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    .input-group input, .input-group select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 600;
+    }
+    .input-group input:focus { outline: none; border-color: var(--gold); }
+
+    /* Result Boxes */
+    .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .res-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 8px; text-align: center;
+    }
+    .res-box.highlight { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.08); }
+    .res-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .res-val { font-size: 16px; font-weight: 800; }
+    .text-gold { color: var(--gold); }
+    .text-red { color: var(--red); }
+    .text-green { color: var(--green); }
+
+    /* Checklist */
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 8px; cursor: pointer; font-size: 13px; line-height: 1.4;
+    }
+    .check-item input { margin-top: 3px; accent-color: var(--gold); width: 16px; height: 16px; }
+    .check-item.checked { border-color: rgba(16, 185, 129, 0.4); color: var(--muted); text-decoration: line-through; }
+    .status-banner {
+      text-align: center; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-top: 8px;
+    }
+    .status-wait { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .status-ready { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    /* Widget Containers */
+    .tv-wrap { width: 100%; border-radius: 10px; overflow: hidden; background: var(--bg); }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(19, 26, 42, 0.98); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 8px;
+    }
+    nav button {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px;
+    }
+    nav button.active { color: var(--gold); }
+    nav svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">XAU/USD <span>TERMINAL</span></div>
+    <div class="session-badge" id="marketSession">Memuat Sesi...</div>
+  </header>
+
+  <div class="container">
+    <!-- TAB 1: CHART & SINYAL -->
+    <section id="tab-chart" class="tab-section active">
+      <div class="card" style="padding: 8px;">
+        <div class="card-title" style="padding: 6px 6px 0;">
+          <span>Live Chart + EMA 50/200 & RSI</span>
+          <span style="color: var(--gold); font-size: 11px;">OANDA:XAUUSD</span>
+        </div>
+        <div class="tv-wrap" style="height: 390px;">
+          <div class="tradingview-widget-container" style="height:100%;width:100%">
+            <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+            {
+              "autosize": true,
+              "symbol": "OANDA:XAUUSD",
+              "interval": "60",
+              "timezone": "Asia/Jakarta",
+              "theme": "dark",
+              "style": "1",
+              "locale": "id",
+              "backgroundColor": "#0b0f19",
+              "gridColor": "rgba(30, 41, 59, 0.4)",
+              "hide_top_toolbar": false,
+              "hide_legend": false,
+              "save_image": false,
+              "calendar": false,
+              "studies": [
+                "STD;EMA",
+                "STD;RSI"
+              ],
+              "support_host": "https://www.tradingview.com"
+            }
+            </script>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Meteran Sinyal Teknisi Otomatis</span>
+          <span style="font-size: 10px; color: var(--green);">Real-Time</span>
+        </div>
+        <div class="tv-wrap" style="height: 380px;">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>
+            {
+              "interval": "1h",
+              "width": "100%",
+              "isTransparent": true,
+              "height": 380,
+              "symbol": "OANDA:XAUUSD",
+              "showIntervalTabs": true,
+              "displayMode": "single",
+              "locale": "id",
+              "colorTheme": "dark"
+            }
+            </script>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KALKULATOR LOT -->
+    <section id="tab-calc" class="tab-section">
+      <div class="card">
+        <div class="card-title">
+          <span>Kalkulator Lot Anti-MC (XAU/USD)</span>
+          <span style="font-size: 11px; color: var(--gold);">1 Lot = $10/pip</span>
+        </div>
+        
+        <div class="grid-2">
+          <div class="input-group">
+            <label>Modal Akun ($ USD)</label>
+            <input type="number" id="balance" value="1000" min="1" step="10" oninput="calcLot()" />
+          </div>
+          <div class="input-group">
+            <label>Risiko per Trade (%)</label>
+            <input type="number" id="riskPct" value="1" min="0.1" max="100" step="0.5" oninput="calcLot()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label>Jarak Stop Loss (Pips)</label>
+            <input type="number" id="slPips" value="50" min="1" step="5" oninput="calcLot()" />
+          </div>
+          <div class="input-group">
+            <label>Target Risk : Reward (1 : X)</label>
+            <input type="number" id="rrRatio" value="2" min="0.5" step="0.5" oninput="calcLot()" />
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="res-box highlight">
+            <div class="res-label">UKURAN LOT</div>
+            <div class="res-val text-gold" id="resLot">0.02</div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">MAKS RUGI (SL)</div>
+            <div class="res-val text-red" id="resLoss">-$10.00</div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">TARGET TP</div>
+            <div class="res-val text-green" id="resProfit">+$20.00</div>
+          </div>
+        </div>
+
+        <p style="font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.5;">
+          <strong>Catatan Konversi XAU/USD:</strong> Jika harga emas bergerak dari 3730.00 ke 3735.00, itu sama dengan <strong>50 Pips</strong> (atau 500 Points di MetaTrader).
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 3: RADAR BERITA USD -->
+    <section id="tab-news" class="tab-section">
+      <div class="card">
+        <div class="card-title">
+          <span>Kalender Ekonomi (Khusus USD)</span>
+          <span style="font-size: 11px; color: var(--red);">Waspada Red Folder</span>
+        </div>
+        <div class="tv-wrap" style="height: 520px;">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+            {
+              "colorTheme": "dark",
+              "isTransparent": true,
+              "width": "100%",
+              "height": 520,
+              "locale": "id",
+              "importanceFilter": "0,1",
+              "countryFilter": "us"
+            }
+            </script>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHECKLIST DISIPLIN -->
+    <section id="tab-plan" class="tab-section">
+      <div class="card">
+        <div class="card-title">
+          <span>SOP Wajib Sebelum Buka Posisi</span>
+          <button onclick="resetChecklist()" style="background:none;border:none;color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;">Reset</button>
+        </div>
+
+        <label class="check-item" onclick="updateChecklist(this)">
+          <input type="checkbox" class="sop-check" />
+          <span><strong>1. Cek Arah Tren Besar (H1/H4):</strong> Saya tidak melawan arah tren utama atau meteran sinyal teknikal.</span>
+        </label>
+        <label class="check-item" onclick="updateChecklist(this)">
+          <input type="checkbox" class="sop-check" />
+          <span><strong>2. Area Kunci:</strong> Harga berada dekat Support/Resistance, bukan mengejar candle yang sudah lari jauh.</span>
+        </label>
+        <label class="check-item" onclick="updateChecklist(this)">
+          <input type="checkbox" class="sop-check" />
+          <span><strong>3. Aman dari Berita USD:</strong> Tidak ada rilis data merah USD dalam 30 menit ke depan.</span>
+        </label>
+        <label class="check-item" onclick="updateChecklist(this)">
+          <input type="checkbox" class="sop-check" />
+          <span><strong>4. Lot Sesuai Kalkulator:</strong> Ukuran lot sudah dihitung dan Stop Loss wajib langsung dipasang.</span>
+        </label>
+
+        <div id="sopStatus" class="status-banner status-wait">
+          BELUM SIAP ENTRY — Selesaikan 4 syarat di atas dulu!
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav>
+    <button class="active" onclick="switchTab('chart', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+      Chart & Sinyal
+    </button>
+    <button onclick="switchTab('calc', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      Kalkulator Lot
+    </button>
+    <button onclick="switchTab('news', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+      Berita USD
+    </button>
+    <button onclick="switchTab('plan', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Checklist SOP
+    </button>
+  </nav>
+
+  <script>
+    // Navigasi Tab
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Deteksi Sesi Market (WIB)
+    function updateSession() {
+      const now = new Date();
+      const utcHour = now.getUTCHours();
+      const wibHour = (utcHour + 7) % 24;
+      const badge = document.getElementById('marketSession');
+      const day = now.getUTCDay();
+
+      if (day === 6 || (day === 0 && utcHour < 22) || (day === 5 && utcHour >= 22)) {
+        badge.textContent = "MARKET TUTUP (WEEKEND)";
+        badge.style.color = "#94a3b8";
+        return;
+      }
+
+      if (wibHour >= 19 && wibHour < 23) {
+        badge.textContent = "LONDON + NY (VOLATILITAS PUNCAK)";
+      } else if (wibHour >= 14 && wibHour < 19) {
+        badge.textContent = "SESI LONDON (AKTIF)";
+      } else if (wibHour >= 23 || wibHour < 4) {
+        badge.textContent = "SESI NEW YORK";
+      } else {
+        badge.textContent = "SESI ASIA (CENDERUNG SIDEWAYS)";
+      }
+    }
+    updateSession();
+    setInterval(updateSession, 60000);
+
+    // Kalkulator Lot XAU/USD (1 Standard Lot = $10 per pip)
+    function calcLot() {
+      const balance = parseFloat(document.getElementById('balance').value) || 0;
+      const riskPct = parseFloat(document.getElementById('riskPct').value) || 0;
+      const slPips = parseFloat(document.getElementById('slPips').value) || 1;
+      const rrRatio = parseFloat(document.getElementById('rrRatio').value) || 1;
+
+      const riskAmount = balance * (riskPct / 100);
+      const rawLot = riskAmount / (slPips * 10);
+      const finalLot = Math.max(0.01, Math.floor(rawLot * 100) / 100);
+      const actualLoss = finalLot * slPips * 10;
+      const targetProfit = actualLoss * rrRatio;
+
+      document.getElementById('resLot').textContent = finalLot.toFixed(2);
+      document.getElementById('resLoss').textContent = "-$" + actualLoss.toFixed(2);
+      document.getElementById('resProfit').textContent = "+$" + targetProfit.toFixed(2);
+
+      localStorage.setItem('xau_balance', balance);
+      localStorage.setItem('xau_risk', riskPct);
+    }
+
+    // Muat data tersimpan
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('xau_balance')) document.getElementById('balance').value = localStorage.getItem('xau_balance');
+      if (localStorage.getItem('xau_risk')) document.getElementById('riskPct').value = localStorage.getItem('xau_risk');
+      calcLot();
+    });
+
+    // Checklist SOP
+    function updateChecklist(labelEl) {
+      const cb = labelEl.querySelector('input');
+      if (cb.checked) labelEl.classList.add('checked');
+      else labelEl.classList.remove('checked');
+
+      const all = document.querySelectorAll('.sop-check');
+      const checkedCount = document.querySelectorAll('.sop-check:checked').length;
+      const status = document.getElementById('sopStatus');
+
+      if (checkedCount === all.length) {
+        status.className = "status-banner status-ready";
+        status.textContent = "SEMUA SYARAT TERPENUHI — Silakan Eksekusi di MT4/MT5!";
+      } else {
+        status.className = "status-banner status-wait";
+        status.textContent = `BELUM SIAP ENTRY (${checkedCount}/${all.length} syarat terpenuhi)`;
+      }
+    }
+
+    function resetChecklist() {
+      document.querySelectorAll('.check-item').forEach(el => {
+        el.classList.remove('checked');
+        el.querySelector('input').checked = false;
+      });
+      const status = document.getElementById('sopStatus');
+      status.className = "status-banner status-wait";
+      status.textContent = "BELUM SIAP ENTRY — Selesaikan 4 syarat di atas dulu!";
+    }
+  </script>
+</body>
+</html>
