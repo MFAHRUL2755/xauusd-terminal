@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>XAU/USD Pro Terminal</title>
+  <title>XAU/USD Pro Terminal V2</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23f59e0b'/><text x='50' y='67' font-size='52' font-weight='bold' text-anchor='middle' fill='%230b0f19' font-family='sans-serif'>AU</text></svg>" />
   <style>
     :root {
@@ -22,23 +22,27 @@
       --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 76px; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 78px; -webkit-tap-highlight-color: transparent; }
     
-    /* Header & Session Bar */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(11, 15, 25, 0.95); backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border); padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(11, 15, 25, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.3px; }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
     .brand span { color: var(--gold); }
     .session-badge {
-      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-      background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35);
+      text-align: right;
+    }
+    .session-danger {
+      background: rgba(239, 68, 68, 0.2) !important;
+      color: #fca5a5 !important;
+      border-color: rgba(239, 68, 68, 0.5) !important;
     }
 
-    /* Container & Sections */
     .container { padding: 12px; max-width: 600px; margin: 0 auto; }
     .tab-section { display: none; animation: fadeIn 0.2s ease; }
     .tab-section.active { display: block; }
@@ -49,38 +53,51 @@
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .card-title {
-      font-size: 13px; font-weight: 700; color: var(--muted);
+      font-size: 12px; font-weight: 700; color: var(--muted);
       text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Form Inputs */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .input-group input, .input-group select {
       width: 100%; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      color: var(--text); padding: 9px 10px; border-radius: 10px; font-size: 14px; font-weight: 600;
     }
-    .input-group input:focus { outline: none; border-color: var(--gold); }
+    .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--gold); }
 
-    /* Result Boxes */
-    .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .res-box {
       background: var(--bg); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 8px; text-align: center;
+      border-radius: 10px; padding: 10px 6px; text-align: center;
     }
     .res-box.highlight { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.08); }
-    .res-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
-    .res-val { font-size: 16px; font-weight: 800; }
+    .res-label { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+    .res-val { font-size: 15px; font-weight: 800; }
+    .res-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
     .text-gold { color: var(--gold); }
     .text-red { color: var(--red); }
     .text-green { color: var(--green); }
 
-    /* Checklist */
+    .btn-primary {
+      width: 100%; padding: 11px; border-radius: 10px; border: none;
+      background: var(--gold); color: #0b0f19; font-weight: 800; font-size: 13px;
+      cursor: pointer; margin-top: 4px;
+    }
+    .btn-primary:active { opacity: 0.85; }
+
+    /* Zone Bar */
+    .zone-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 12px; line-height: 1.5;
+    }
+
+    /* Checklist & Circuit Breaker */
     .check-item {
       display: flex; align-items: flex-start; gap: 10px; padding: 10px;
       background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      margin-bottom: 8px; cursor: pointer; font-size: 13px; line-height: 1.4;
+      margin-bottom: 8px; cursor: pointer; font-size: 12.5px; line-height: 1.4;
     }
     .check-item input { margin-top: 3px; accent-color: var(--gold); width: 16px; height: 16px; }
     .check-item.checked { border-color: rgba(16, 185, 129, 0.4); color: var(--muted); text-decoration: line-through; }
@@ -90,10 +107,14 @@
     .status-wait { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
     .status-ready { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
 
-    /* Widget Containers */
+    /* Journal List */
+    .journal-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 10px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 9px; margin-bottom: 6px; font-size: 12px;
+    }
     .tv-wrap { width: 100%; border-radius: 10px; overflow: hidden; background: var(--bg); }
 
-    /* Bottom Navigation */
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: rgba(19, 26, 42, 0.98); backdrop-filter: blur(10px);
@@ -103,16 +124,16 @@
     nav button {
       background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px;
+      font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 4px;
     }
     nav button.active { color: var(--gold); }
-    nav svg { width: 20px; height: 20px; }
+    nav svg { width: 19px; height: 19px; }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand">XAU/USD <span>TERMINAL</span></div>
+    <div class="brand">XAU/USD <span>PRO V2</span></div>
     <div class="session-badge" id="marketSession">Memuat Sesi...</div>
   </header>
 
@@ -121,10 +142,10 @@
     <section id="tab-chart" class="tab-section active">
       <div class="card" style="padding: 8px;">
         <div class="card-title" style="padding: 6px 6px 0;">
-          <span>Live Chart + EMA 50/200 & RSI</span>
+          <span>Live Chart + EMA & RSI</span>
           <span style="color: var(--gold); font-size: 11px;">OANDA:XAUUSD</span>
         </div>
-        <div class="tv-wrap" style="height: 390px;">
+        <div class="tv-wrap" style="height: 370px;">
           <div class="tradingview-widget-container" style="height:100%;width:100%">
             <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
             <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
@@ -142,10 +163,7 @@
               "hide_legend": false,
               "save_image": false,
               "calendar": false,
-              "studies": [
-                "STD;EMA",
-                "STD;RSI"
-              ],
+              "studies": ["STD;EMA", "STD;RSI"],
               "support_host": "https://www.tradingview.com"
             }
             </script>
@@ -156,9 +174,9 @@
       <div class="card">
         <div class="card-title">
           <span>Meteran Sinyal Teknisi Otomatis</span>
-          <span style="font-size: 10px; color: var(--green);">Real-Time</span>
+          <span style="font-size: 10px; color: var(--green);">Multi-TF</span>
         </div>
-        <div class="tv-wrap" style="height: 380px;">
+        <div class="tv-wrap" style="height: 370px;">
           <div class="tradingview-widget-container">
             <div class="tradingview-widget-container__widget"></div>
             <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>
@@ -166,7 +184,7 @@
               "interval": "1h",
               "width": "100%",
               "isTransparent": true,
-              "height": 380,
+              "height": 370,
               "symbol": "OANDA:XAUUSD",
               "showIntervalTabs": true,
               "displayMode": "single",
@@ -179,58 +197,90 @@
       </div>
     </section>
 
-    <!-- TAB 2: KALKULATOR LOT -->
+    <!-- TAB 2: KALKULATOR LOT & ZONA PRO -->
     <section id="tab-calc" class="tab-section">
       <div class="card">
         <div class="card-title">
-          <span>Kalkulator Lot Anti-MC (XAU/USD)</span>
-          <span style="font-size: 11px; color: var(--gold);">1 Lot = $10/pip</span>
+          <span>Kalkulator Lot Berbasis Harga</span>
+          <span style="font-size: 11px; color: var(--gold);">Auto-Pips & IDR</span>
         </div>
         
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="input-group">
-            <label>Modal Akun ($ USD)</label>
-            <input type="number" id="balance" value="1000" min="1" step="10" oninput="calcLot()" />
+            <label>Modal ($)</label>
+            <input type="number" id="balance" value="1000" step="10" oninput="calcProLot()" />
           </div>
           <div class="input-group">
-            <label>Risiko per Trade (%)</label>
-            <input type="number" id="riskPct" value="1" min="0.1" max="100" step="0.5" oninput="calcLot()" />
+            <label>Risiko (%)</label>
+            <input type="number" id="riskPct" value="1" step="0.5" oninput="calcProLot()" />
+          </div>
+          <div class="input-group">
+            <label>Kurs IDR</label>
+            <input type="number" id="idrRate" value="16200" step="100" oninput="calcProLot()" />
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="input-group">
-            <label>Jarak Stop Loss (Pips)</label>
-            <input type="number" id="slPips" value="50" min="1" step="5" oninput="calcLot()" />
+            <label>Harga Entry</label>
+            <input type="number" id="entryPrice" value="3730.00" step="0.1" oninput="calcProLot()" />
           </div>
           <div class="input-group">
-            <label>Target Risk : Reward (1 : X)</label>
-            <input type="number" id="rrRatio" value="2" min="0.5" step="0.5" oninput="calcLot()" />
+            <label>Harga SL</label>
+            <input type="number" id="slPrice" value="3725.00" step="0.1" oninput="calcProLot()" />
+          </div>
+          <div class="input-group">
+            <label>Harga TP</label>
+            <input type="number" id="tpPrice" value="3740.00" step="0.1" oninput="calcProLot()" />
           </div>
         </div>
 
         <div class="result-grid">
           <div class="res-box highlight">
-            <div class="res-label">UKURAN LOT</div>
+            <div class="res-label">LOT AMAN</div>
             <div class="res-val text-gold" id="resLot">0.02</div>
+            <div class="res-sub" id="resSlPips">SL: 50 Pips</div>
           </div>
           <div class="res-box">
-            <div class="res-label">MAKS RUGI (SL)</div>
+            <div class="res-label">RISIKO (SL)</div>
             <div class="res-val text-red" id="resLoss">-$10.00</div>
+            <div class="res-sub" id="resLossIdr">-Rp 162rb</div>
           </div>
           <div class="res-box">
-            <div class="res-label">TARGET TP</div>
+            <div class="res-label">TARGET (TP)</div>
             <div class="res-val text-green" id="resProfit">+$20.00</div>
+            <div class="res-sub" id="resRrInfo">RR 1 : 2.0</div>
           </div>
         </div>
+      </div>
 
-        <p style="font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.5;">
-          <strong>Catatan Konversi XAU/USD:</strong> Jika harga emas bergerak dari 3730.00 ke 3735.00, itu sama dengan <strong>50 Pips</strong> (atau 500 Points di MetaTrader).
-        </p>
+      <!-- ZONA PREMIUM / DISKON -->
+      <div class="card">
+        <div class="card-title">
+          <span>Peta Zona Institusional (PDH / PDL)</span>
+          <span style="font-size: 10px; color: var(--blue);">Cegah Beli Pucuk</span>
+        </div>
+        <div class="grid-3">
+          <div class="input-group">
+            <label>High Kemarin</label>
+            <input type="number" id="pdh" value="3755.00" step="0.1" oninput="calcZone()" />
+          </div>
+          <div class="input-group">
+            <label>Low Kemarin</label>
+            <input type="number" id="pdl" value="3705.00" step="0.1" oninput="calcZone()" />
+          </div>
+          <div class="input-group">
+            <label>Harga Skrg</label>
+            <input type="number" id="currPrice" value="3730.00" step="0.1" oninput="calcZone()" />
+          </div>
+        </div>
+        <div class="zone-box" id="zoneResult">
+          Memuat analisis zona harga...
+        </div>
       </div>
     </section>
 
-    <!-- TAB 3: RADAR BERITA USD -->
+    <!-- TAB 3: BERITA USD -->
     <section id="tab-news" class="tab-section">
       <div class="card">
         <div class="card-title">
@@ -256,7 +306,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: CHECKLIST DISIPLIN -->
+    <!-- TAB 4: SOP & JURNAL CIRCUIT BREAKER -->
     <section id="tab-plan" class="tab-section">
       <div class="card">
         <div class="card-title">
@@ -266,24 +316,72 @@
 
         <label class="check-item" onclick="updateChecklist(this)">
           <input type="checkbox" class="sop-check" />
-          <span><strong>1. Cek Arah Tren Besar (H1/H4):</strong> Saya tidak melawan arah tren utama atau meteran sinyal teknikal.</span>
+          <span><strong>1. Tren & Sinyal Searah:</strong> Timeframe H1/H4 mendukung arah entry.</span>
         </label>
         <label class="check-item" onclick="updateChecklist(this)">
           <input type="checkbox" class="sop-check" />
-          <span><strong>2. Area Kunci:</strong> Harga berada dekat Support/Resistance, bukan mengejar candle yang sudah lari jauh.</span>
+          <span><strong>2. Zona Ideal:</strong> Tidak Buy di zona Premium atau Sell di zona Diskon ekstrem.</span>
         </label>
         <label class="check-item" onclick="updateChecklist(this)">
           <input type="checkbox" class="sop-check" />
-          <span><strong>3. Aman dari Berita USD:</strong> Tidak ada rilis data merah USD dalam 30 menit ke depan.</span>
+          <span><strong>3. Bebas Berita & Stop Hunt:</strong> Aman dari rilis berita USD & jam pembukaan sesi.</span>
         </label>
         <label class="check-item" onclick="updateChecklist(this)">
           <input type="checkbox" class="sop-check" />
-          <span><strong>4. Lot Sesuai Kalkulator:</strong> Ukuran lot sudah dihitung dan Stop Loss wajib langsung dipasang.</span>
+          <span><strong>4. Lot & SL Terkunci:</strong> Ukuran lot sesuai kalkulator dan SL wajib dipasang.</span>
         </label>
 
         <div id="sopStatus" class="status-banner status-wait">
-          BELUM SIAP ENTRY — Selesaikan 4 syarat di atas dulu!
+          BELUM SIAP ENTRY (0/4 syarat terpenuhi)
         </div>
+      </div>
+
+      <!-- JURNAL HARIAN & CIRCUIT BREAKER -->
+      <div class="card">
+        <div class="card-title">
+          <span>Jurnal Harian & Batas Rugi (Max 3%)</span>
+          <button onclick="clearTodayJournal()" style="background:none;border:none;color:var(--red);font-size:11px;font-weight:700;cursor:pointer;">Hapus Hari Ini</button>
+        </div>
+
+        <div id="circuitAlert" class="status-banner status-wait" style="display:none; margin-bottom:10px; font-size:13px;">
+          ⛔ CIRCUIT BREAKER AKTIF! Rugi hari ini sudah mencapai batas maksimal. Tutup MT4/MT5 dan berhenti trading sampai besok!
+        </div>
+
+        <div class="grid-3">
+          <div class="input-group">
+            <label>Arah</label>
+            <select id="jType">
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Hasil ($ USD)</label>
+            <input type="number" id="jPnl" placeholder="-10 atau 25" step="0.5" />
+          </div>
+          <div class="input-group">
+            <label>Catatan</label>
+            <input type="text" id="jNote" placeholder="Sesuai SOP" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="addJournal()">+ Simpan Hasil Trade</button>
+
+        <div class="result-grid" style="margin-bottom: 10px;">
+          <div class="res-box">
+            <div class="res-label">PNL HARI INI</div>
+            <div class="res-val" id="todayPnl">$0.00</div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">WIN RATE</div>
+            <div class="res-val text-gold" id="winRate">0%</div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">TOTAL TRADE</div>
+            <div class="res-val" id="totalTrades">0</div>
+          </div>
+        </div>
+
+        <div id="journalList"></div>
       </div>
     </section>
   </div>
@@ -296,7 +394,7 @@
     </button>
     <button onclick="switchTab('calc', this)">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-      Kalkulator Lot
+      Kalkulator & Zona
     </button>
     <button onclick="switchTab('news', this)">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
@@ -304,12 +402,11 @@
     </button>
     <button onclick="switchTab('plan', this)">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      Checklist SOP
+      SOP & Jurnal
     </button>
   </nav>
 
   <script>
-    // Navigasi Tab
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
@@ -317,13 +414,17 @@
       btn.classList.add('active');
     }
 
-    // Deteksi Sesi Market (WIB)
+    // Deteksi Sesi + Jam Rawan Stop Hunt (WIB)
     function updateSession() {
       const now = new Date();
       const utcHour = now.getUTCHours();
       const wibHour = (utcHour + 7) % 24;
+      const wibMin = now.getUTCMinutes();
+      const totalMins = wibHour * 60 + wibMin;
       const badge = document.getElementById('marketSession');
       const day = now.getUTCDay();
+
+      badge.classList.remove('session-danger');
 
       if (day === 6 || (day === 0 && utcHour < 22) || (day === 5 && utcHour >= 22)) {
         badge.textContent = "MARKET TUTUP (WEEKEND)";
@@ -331,46 +432,91 @@
         return;
       }
 
+      // Jam rawan Stop Hunt: 13:45-14:15 WIB (825-855) & 19:15-19:45 WIB (1155-1185)
+      if ((totalMins >= 825 && totalMins <= 855) || (totalMins >= 1155 && totalMins <= 1185)) {
+        badge.textContent = "⚠️ JAM RAWAN STOP HUNT!";
+        badge.classList.add('session-danger');
+        return;
+      }
+
       if (wibHour >= 19 && wibHour < 23) {
-        badge.textContent = "LONDON + NY (VOLATILITAS PUNCAK)";
+        badge.textContent = "LONDON + NY (PUNCAK)";
       } else if (wibHour >= 14 && wibHour < 19) {
         badge.textContent = "SESI LONDON (AKTIF)";
       } else if (wibHour >= 23 || wibHour < 4) {
         badge.textContent = "SESI NEW YORK";
       } else {
-        badge.textContent = "SESI ASIA (CENDERUNG SIDEWAYS)";
+        badge.textContent = "SESI ASIA (SIDEWAYS)";
       }
     }
     updateSession();
-    setInterval(updateSession, 60000);
+    setInterval(updateSession, 30000);
 
-    // Kalkulator Lot XAU/USD (1 Standard Lot = $10 per pip)
-    function calcLot() {
+    // Kalkulator Lot Berbasis Harga
+    function calcProLot() {
       const balance = parseFloat(document.getElementById('balance').value) || 0;
       const riskPct = parseFloat(document.getElementById('riskPct').value) || 0;
-      const slPips = parseFloat(document.getElementById('slPips').value) || 1;
-      const rrRatio = parseFloat(document.getElementById('rrRatio').value) || 1;
+      const idrRate = parseFloat(document.getElementById('idrRate').value) || 16200;
+      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      const sl = parseFloat(document.getElementById('slPrice').value) || 0;
+      const tp = parseFloat(document.getElementById('tpPrice').value) || 0;
+
+      // Di XAU/USD: selisih harga 1.00 = 10 Pips (100 Points)
+      const slPips = Math.max(1, Math.abs(entry - sl) * 10);
+      const tpPips = Math.abs(tp - entry) * 10;
+      const rr = slPips > 0 ? (tpPips / slPips) : 0;
 
       const riskAmount = balance * (riskPct / 100);
       const rawLot = riskAmount / (slPips * 10);
       const finalLot = Math.max(0.01, Math.floor(rawLot * 100) / 100);
+
       const actualLoss = finalLot * slPips * 10;
-      const targetProfit = actualLoss * rrRatio;
+      const actualProfit = finalLot * tpPips * 10;
+      const lossIdr = Math.round((actualLoss * idrRate) / 1000);
 
       document.getElementById('resLot').textContent = finalLot.toFixed(2);
+      document.getElementById('resSlPips').textContent = `SL: ${slPips.toFixed(1)} Pips`;
       document.getElementById('resLoss').textContent = "-$" + actualLoss.toFixed(2);
-      document.getElementById('resProfit').textContent = "+$" + targetProfit.toFixed(2);
+      document.getElementById('resLossIdr').textContent = `-Rp ${lossIdr.toLocaleString('id-ID')}rb`;
+      document.getElementById('resProfit').textContent = "+$" + actualProfit.toFixed(2);
+      document.getElementById('resRrInfo').textContent = `RR 1 : ${rr.toFixed(1)}`;
 
       localStorage.setItem('xau_balance', balance);
       localStorage.setItem('xau_risk', riskPct);
+      localStorage.setItem('xau_idr', idrRate);
+      renderJournal();
     }
 
-    // Muat data tersimpan
-    window.addEventListener('DOMContentLoaded', () => {
-      if (localStorage.getItem('xau_balance')) document.getElementById('balance').value = localStorage.getItem('xau_balance');
-      if (localStorage.getItem('xau_risk')) document.getElementById('riskPct').value = localStorage.getItem('xau_risk');
-      calcLot();
-    });
+    // Pemetaan Zona Premium / Diskon
+    function calcZone() {
+      const pdh = parseFloat(document.getElementById('pdh').value) || 0;
+      const pdl = parseFloat(document.getElementById('pdl').value) || 0;
+      const curr = parseFloat(document.getElementById('currPrice').value) || 0;
+      const box = document.getElementById('zoneResult');
+
+      if (pdh <= pdl) {
+        box.innerHTML = "<span class='text-red'>High Kemarin harus lebih besar dari Low Kemarin.</span>";
+        return;
+      }
+
+      const eq = (pdh + pdl) / 2;
+      const pct = ((curr - pdl) / (pdh - pdl)) * 100;
+
+      localStorage.setItem('xau_pdh', pdh);
+      localStorage.setItem('xau_pdl', pdl);
+
+      if (curr > pdh) {
+        box.innerHTML = `Titik Tengah (EQ): <strong>$${eq.toFixed(2)}</strong><br>Status: <strong class="text-gold">BREAKOUT DI ATAS PDH (${pct.toFixed(0)}%)</strong> — Tunggu retest sebelum Buy, waspada false breakout.`;
+      } else if (curr < pdl) {
+        box.innerHTML = `Titik Tengah (EQ): <strong>$${eq.toFixed(2)}</strong><br>Status: <strong class="text-red">BREAKDOWN DI BAWAH PDL (${pct.toFixed(0)}%)</strong> — Jangan asal tangkap pisau jatuh.`;
+      } else if (pct >= 65) {
+        box.innerHTML = `Titik Tengah (EQ): <strong>$${eq.toFixed(2)}</strong><br>Status: <strong class="text-red">ZONA PREMIUM / MAHAL (${pct.toFixed(0)}%)</strong> — Ideal untuk cari peluang SELL, hindari BUY di pucuk.`;
+      } else if (pct <= 35) {
+        box.innerHTML = `Titik Tengah (EQ): <strong>$${eq.toFixed(2)}</strong><br>Status: <strong class="text-green">ZONA DISKON / MURAH (${pct.toFixed(0)}%)</strong> — Ideal untuk cari peluang BUY, hindari SELL di dasar.`;
+      } else {
+        box.innerHTML = `Titik Tengah (EQ): <strong>$${eq.toFixed(2)}</strong><br>Status: <strong class="text-gold">ZONA EQUILIBRIUM / TENGAH (${pct.toFixed(0)}%)</strong> — Area rawan bolak-balik, tunggu harga ke pinggir.`;
+      }
+    }
 
     // Checklist SOP
     function updateChecklist(labelEl) {
@@ -398,8 +544,103 @@
       });
       const status = document.getElementById('sopStatus');
       status.className = "status-banner status-wait";
-      status.textContent = "BELUM SIAP ENTRY — Selesaikan 4 syarat di atas dulu!";
+      status.textContent = "BELUM SIAP ENTRY (0/4 syarat terpenuhi)";
     }
+
+    // Jurnal & Circuit Breaker
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function addJournal() {
+      const type = document.getElementById('jType').value;
+      const pnl = parseFloat(document.getElementById('jPnl').value);
+      const note = document.getElementById('jNote').value.trim() || "Tanpa catatan";
+
+      if (isNaN(pnl) || pnl === 0) return alert("Masukkan angka profit atau loss (contoh: 20 atau -10)");
+
+      const logs = JSON.parse(localStorage.getItem('xau_journal') || '[]');
+      logs.unshift({
+        date: getTodayKey(),
+        time: new Date().toTimeString().slice(0, 5),
+        type,
+        pnl,
+        note
+      });
+      localStorage.setItem('xau_journal', JSON.stringify(logs));
+      document.getElementById('jPnl').value = '';
+      document.getElementById('jNote').value = '';
+      renderJournal();
+    }
+
+    function clearTodayJournal() {
+      if (!confirm("Hapus catatan transaksi hari ini?")) return;
+      const today = getTodayKey();
+      const logs = JSON.parse(localStorage.getItem('xau_journal') || '[]').filter(item => item.date !== today);
+      localStorage.setItem('xau_journal', JSON.stringify(logs));
+      renderJournal();
+    }
+
+    function renderJournal() {
+      const today = getTodayKey();
+      const logs = JSON.parse(localStorage.getItem('xau_journal') || '[]');
+      const todayLogs = logs.filter(item => item.date === today);
+
+      let todaySum = 0;
+      let wins = 0;
+      todayLogs.forEach(item => {
+        todaySum += item.pnl;
+        if (item.pnl > 0) wins++;
+      });
+
+      const pnlEl = document.getElementById('todayPnl');
+      pnlEl.textContent = (todaySum >= 0 ? "+$" : "-$") + Math.abs(todaySum).toFixed(2);
+      pnlEl.className = "res-val " + (todaySum >= 0 ? "text-green" : "text-red");
+
+      const wr = todayLogs.length > 0 ? Math.round((wins / todayLogs.length) * 100) : 0;
+      document.getElementById('winRate').textContent = wr + "%";
+      document.getElementById('totalTrades').textContent = todayLogs.length;
+
+      // Circuit Breaker: Batas rugi 3% dari modal
+      const balance = parseFloat(document.getElementById('balance').value) || 1000;
+      const maxDailyLoss = balance * 0.03;
+      const alertBox = document.getElementById('circuitAlert');
+      if (todaySum <= -maxDailyLoss) {
+        alertBox.style.display = 'block';
+      } else {
+        alertBox.style.display = 'none';
+      }
+
+      const listEl = document.getElementById('journalList');
+      if (todayLogs.length === 0) {
+        listEl.innerHTML = `<p style="font-size:11px; color:var(--muted); text-align:center;">Belum ada catatan trade hari ini.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = todayLogs.map(item => `
+        <div class="journal-item">
+          <div>
+            <strong style="color:${item.type === 'BUY' ? 'var(--green)' : 'var(--red)'}">${item.type}</strong>
+            <span style="color:var(--muted); font-size:11px;"> • ${item.time}</span><br>
+            <span style="color:var(--muted); font-size:11px;">${item.note}</span>
+          </div>
+          <strong style="color:${item.pnl >= 0 ? 'var(--green)' : 'var(--red)'}">
+            ${item.pnl >= 0 ? '+$' + item.pnl.toFixed(2) : '-$' + Math.abs(item.pnl).toFixed(2)}
+          </strong>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('xau_balance')) document.getElementById('balance').value = localStorage.getItem('xau_balance');
+      if (localStorage.getItem('xau_risk')) document.getElementById('riskPct').value = localStorage.getItem('xau_risk');
+      if (localStorage.getItem('xau_idr')) document.getElementById('idrRate').value = localStorage.getItem('xau_idr');
+      if (localStorage.getItem('xau_pdh')) document.getElementById('pdh').value = localStorage.getItem('xau_pdh');
+      if (localStorage.getItem('xau_pdl')) document.getElementById('pdl').value = localStorage.getItem('xau_pdl');
+      calcProLot();
+      calcZone();
+      renderJournal();
+    });
   </script>
 </body>
 </html>
